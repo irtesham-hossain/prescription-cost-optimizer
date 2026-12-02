@@ -1,5 +1,9 @@
 // All calls to the backend live here.
 // The backend address comes from frontend/.env.local (NEXT_PUBLIC_API_URL).
+// Search and alternatives fall back to the offline medicine list (lib/offline.ts)
+// when there is no internet and the user has saved the list on this phone.
+
+import { offlineAlternatives, offlineSearch, packReady } from "./offline";
 
 export const API = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
@@ -55,7 +59,11 @@ export type MedicineResult =
     }
   | { input: string; found: false; reason?: string };
 
-export type AlternativesResponse = { total_saving: number; medicines: MedicineResult[] };
+export type AlternativesResponse = {
+  total_saving: number;
+  medicines: MedicineResult[];
+  offline?: boolean; // true when worked out on the phone from the offline list
+};
 
 export type SearchResult = {
   brand_name: string;
@@ -76,6 +84,18 @@ async function check(res: Response) {
   return res.json();
 }
 
+/** Use the server; with no internet, use the offline list if it is saved. */
+async function withOffline<T>(online: () => Promise<T>, offline: () => Promise<T>): Promise<T> {
+  if (typeof navigator !== "undefined" && navigator.onLine === false && (await packReady())) return offline();
+  try {
+    return await online();
+  } catch (e) {
+    // fetch() throws TypeError when the network is down (not for server errors)
+    if (e instanceof TypeError && (await packReady())) return offline();
+    throw e;
+  }
+}
+
 export async function scanPrescription(file: File): Promise<ScanResponse> {
   const form = new FormData();
   form.append("file", file);
@@ -92,12 +112,16 @@ export async function getAlternatives(medicines: ScannedMedicine[]): Promise<Alt
       duration: m.duration,
     })),
   };
-  return check(
-    await fetch(`${API}/alternatives`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    }),
+  return withOffline(
+    async () =>
+      check(
+        await fetch(`${API}/alternatives`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        }),
+      ),
+    () => offlineAlternatives(medicines),
   );
 }
 
@@ -142,8 +166,10 @@ export function brandsToCheck(data: AlternativesResponse): number[] {
 }
 
 export async function searchMedicine(q: string): Promise<SearchResult[]> {
-  const data = await check(await fetch(`${API}/search?q=${encodeURIComponent(q)}`));
-  return data.results;
+  return withOffline(
+    async () => (await check(await fetch(`${API}/search?q=${encodeURIComponent(q)}`))).results,
+    () => offlineSearch(q),
+  );
 }
 
 // A blank medicine, used when the user adds one by hand
@@ -237,10 +263,10 @@ export const MEAL_LABEL: Record<string, string> = {
   unknown: "",
 };
 
-export function describeDose(m: ScannedMedicine) {
-  return [m.dosage_form, m.dose_pattern, MEAL_LABEL[m.meal_timing] ?? "", m.duration]
-    .filter(Boolean)
-    .join(" · ");
+/** "Tablet · 1+0+1 · after meal · 7 days". Pass t() to translate the meal words. */
+export function describeDose(m: ScannedMedicine, t: (s: string) => string = (s) => s) {
+  const meal = MEAL_LABEL[m.meal_timing] ?? "";
+  return [m.dosage_form, m.dose_pattern, meal ? t(meal) : "", m.duration].filter(Boolean).join(" · ");
 }
 
 /** "5 days" -> 5, "2 weeks" -> 14, "1 month" -> 30; null when not a fixed length */

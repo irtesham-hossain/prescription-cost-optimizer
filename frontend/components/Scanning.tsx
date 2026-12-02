@@ -1,7 +1,11 @@
+"use client";
+
 import { Icon } from "./ui";
+import { useT } from "@/lib/i18n";
 
 /** Shown while the photo is being read. No time is promised. */
 export default function Scanning({ imageUrl }: { imageUrl: string | null }) {
+  const { t } = useT();
   const steps = [
     { label: "Photo received", done: true },
     { label: "Reading the medicines", active: true },
@@ -11,11 +15,11 @@ export default function Scanning({ imageUrl }: { imageUrl: string | null }) {
     <div className="flex flex-col gap-5">
       {imageUrl && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={imageUrl} alt="Your prescription" className="max-h-[35dvh] w-full rounded-2xl bg-slate-200 object-contain" />
+        <img src={imageUrl} alt={t("Your prescription")} className="max-h-[35dvh] w-full rounded-2xl bg-slate-200 object-contain" />
       )}
       <div className="flex flex-col items-center gap-3">
         <div className="h-11 w-11 animate-spin rounded-full border-4 border-teal-100 border-t-teal-700" />
-        <p className="text-lg font-semibold">Reading your prescription...</p>
+        <p className="text-lg font-semibold">{t("Reading your prescription...")}</p>
       </div>
       <ul className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4">
         {steps.map((s) => (
@@ -25,7 +29,7 @@ export default function Scanning({ imageUrl }: { imageUrl: string | null }) {
               {s.done && <Icon name="check" size={14} />}
               {s.active && <span className="h-2 w-2 animate-pulse rounded-full bg-amber-700" />}
             </span>
-            {s.label}
+            {t(s.label)}
           </li>
         ))}
       </ul>

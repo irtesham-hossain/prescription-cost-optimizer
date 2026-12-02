@@ -48,6 +48,10 @@ export function useLivePrices(reload: () => Promise<AlternativesResponse | null>
   const start = useCallback(
     async (data: AlternativesResponse) => {
       stop();
+      if (data.offline) {
+        setProgress(LIVE_IDLE); // worked out offline: live prices need internet
+        return;
+      }
       const me = run.current;
       const began = Date.now();
       let ids = brandsToCheck(data);

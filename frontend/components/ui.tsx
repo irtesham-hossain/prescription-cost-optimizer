@@ -2,6 +2,10 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useT } from "@/lib/i18n";
+import { packReady } from "@/lib/offline";
+import { useOnline } from "@/lib/useOnline";
 
 // Small inline icons (stroke style)
 const PATHS: Record<string, React.ReactNode> = {
@@ -24,6 +28,14 @@ const PATHS: Record<string, React.ReactNode> = {
   check: <path d="M5 12l5 5 9-10" />,
   chev: <path d="M9 6l6 6-6 6" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
+  user: (<><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></>),
+  globe: (<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" /></>),
+  info: (<><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5v.5" /></>),
+  history: (<><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5M12 7v5l3 2" /></>),
+  download: (<><path d="M12 4v11M7 10l5 5 5-5" /><path d="M5 20h14" /></>),
+  offline: (<><path d="M3 3l18 18" /><path d="M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5-2.7M19 13a10 10 0 0 0-2.3-1.6M2 9.5a15 15 0 0 1 4.3-2.8M22 9.5A15 15 0 0 0 11 5.1" /><path d="M12 20h.01" /></>),
+  code: <path d="M8 7l-5 5 5 5M16 7l5 5-5 5" />,
+  mail: (<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></>),
 };
 
 export function Icon({ name, size = 22, className = "" }: { name: string; size?: number; className?: string }) {
@@ -38,13 +50,14 @@ export function Icon({ name, size = 22, className = "" }: { name: string; size?:
 /** Top bar. Give onBack for an in-page step, or backHref for another page; neither = no arrow. */
 export function Header({ title, onBack, backHref }: { title: string; onBack?: () => void; backHref?: string }) {
   const router = useRouter();
+  const { t } = useT();
   const showBack = onBack || backHref;
   return (
     <header className="sticky top-0 z-20 flex min-h-[60px] items-center gap-1 bg-teal-900 px-4 text-white">
       {showBack && (
         <button
           type="button"
-          aria-label="Go back"
+          aria-label={t("Go back")}
           onClick={() => (onBack ? onBack() : router.push(backHref!))}
           className="-ml-2 flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/10"
         >
@@ -65,6 +78,7 @@ const NAV = [
 
 export function BottomNav() {
   const path = usePathname();
+  const { t } = useT();
   return (
     <nav className="safe-bottom sticky bottom-0 z-20 flex justify-around border-t border-slate-200 bg-white px-2 pt-1.5">
       {NAV.map((n) => {
@@ -78,7 +92,7 @@ export function BottomNav() {
             }`}
           >
             <Icon name={n.icon} />
-            {n.label}
+            {t(n.label)}
           </Link>
         );
       })}
@@ -88,19 +102,44 @@ export function BottomNav() {
 
 /** Ad placeholder. Always labelled. Never placed inside the medicine comparison. */
 export function AdSlot({ text, compact = false }: { text: string; compact?: boolean }) {
+  const { t } = useT();
   return (
     <aside
-      aria-label="Advertisement"
+      aria-label={t("Advertisement")}
       className={`flex items-center gap-3 rounded-xl border border-dashed border-slate-400 bg-white px-3.5 ${
         compact ? "min-h-14 py-2" : "min-h-[72px] py-3"
       }`}
     >
-      <span className="rounded-md bg-slate-200 px-2 py-0.5 text-[11px] font-bold text-slate-700">Ad</span>
-      <span className="text-sm text-slate-600">{text}</span>
+      <span className="rounded-md bg-slate-200 px-2 py-0.5 text-[11px] font-bold text-slate-700">{t("Ad")}</span>
+      <span className="text-sm text-slate-600">{t(text)}</span>
     </aside>
   );
 }
 
+/** Thin bar at the top of every page while the phone has no internet. */
+function OfflineBar() {
+  const online = useOnline();
+  const { t } = useT();
+  const [hasList, setHasList] = useState(false);
+  useEffect(() => {
+    if (!online) packReady().then(setHasList).catch(() => setHasList(false));
+  }, [online]);
+  if (online) return null;
+  return (
+    <div role="status" className="flex items-center gap-2 bg-amber-100 px-4 py-2 text-xs font-medium text-amber-950">
+      <Icon name="offline" size={16} className="shrink-0" />
+      {hasList
+        ? t("You are offline. Medicine search still works with saved prices.")
+        : t("You are offline. Save the medicine list in Settings to search without internet.")}
+    </div>
+  );
+}
+
 export function Page({ children }: { children: React.ReactNode }) {
-  return <main className="app-page mx-auto flex max-w-md flex-col bg-slate-50">{children}</main>;
+  return (
+    <main className="app-page mx-auto flex max-w-md flex-col bg-slate-50">
+      <OfflineBar />
+      {children}
+    </main>
+  );
 }

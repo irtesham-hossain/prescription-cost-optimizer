@@ -4,6 +4,7 @@ import { useState } from "react";
 import SearchBox from "./SearchBox";
 import { Icon } from "./ui";
 import { manualMedicine, type ScannedMedicine } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 
 const TIMES = ["Morning", "Noon", "Night"];
 const MEALS = [
@@ -44,6 +45,7 @@ export default function MedicineForm({
   initial: ScannedMedicine | null;
   onSave: (m: ScannedMedicine) => void;
 }) {
+  const { t } = useT();
   const [med, setMed] = useState<ScannedMedicine | null>(
     initial && initial.status !== "red" ? initial : null,
   );
@@ -75,15 +77,15 @@ export default function MedicineForm({
     <div className="flex flex-col gap-5">
       {/* Medicine */}
       <div className="flex flex-col gap-1.5">
-        <span className="text-sm font-semibold text-slate-700">Medicine</span>
+        <span className="text-sm font-semibold text-slate-700">{t("Medicine")}</span>
         {picking ? (
           <>
             {initial?.raw_text && (
-              <p className="text-xs italic text-slate-500">Read from photo: {initial.raw_text}</p>
+              <p className="text-xs italic text-slate-500">{t("Read from photo: {text}", { text: initial.raw_text })}</p>
             )}
             <SearchBox
               autoFocus
-              placeholder="Search for the medicine..."
+              placeholder={t("Search for the medicine...")}
               onPick={(r) => {
                 setMed({ ...manualMedicine(r), raw_text: initial?.raw_text ?? "" });
                 setPicking(false);
@@ -100,7 +102,7 @@ export default function MedicineForm({
                 <span className="text-xs text-slate-600">{med.dosage_form}</span>
               </span>
               <button type="button" onClick={() => setPicking(true)} className="min-h-11 px-2 text-sm font-semibold text-teal-700">
-                Change
+                {t("Change")}
               </button>
             </div>
           )
@@ -109,18 +111,18 @@ export default function MedicineForm({
 
       {/* Dose */}
       <fieldset className="flex flex-col gap-1.5">
-        <legend className="mb-1.5 text-sm font-semibold text-slate-700">Dose (how many each time)</legend>
+        <legend className="mb-1.5 text-sm font-semibold text-slate-700">{t("Dose (how many each time)")}</legend>
         <div className="flex gap-2">
-          {TIMES.map((t, i) => (
-            <div key={t} className="flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl border border-slate-200 bg-white px-1 py-2">
-              <span className="text-xs font-medium text-slate-600">{t}</span>
+          {TIMES.map((time, i) => (
+            <div key={time} className="flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl border border-slate-200 bg-white px-1 py-2">
+              <span className="text-xs font-medium text-slate-600">{t(time)}</span>
               <span className="text-2xl font-bold leading-none" aria-live="polite">{dose[i]}</span>
               <div className="mt-1 flex items-center gap-1.5">
-                <button type="button" aria-label={`Less in the ${t.toLowerCase()}`} onClick={() => setCount(i, -1)}
+                <button type="button" aria-label={t("Less in the {time}", { time: t(time).toLowerCase() })} onClick={() => setCount(i, -1)}
                   className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300">
                   <Icon name="minus" size={16} />
                 </button>
-                <button type="button" aria-label={`More in the ${t.toLowerCase()}`} onClick={() => setCount(i, 1)}
+                <button type="button" aria-label={t("More in the {time}", { time: t(time).toLowerCase() })} onClick={() => setCount(i, 1)}
                   className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300">
                   <Icon name="plus" size={16} />
                 </button>
@@ -128,18 +130,18 @@ export default function MedicineForm({
             </div>
           ))}
         </div>
-        <span className="text-xs text-slate-600">Written as {dose.join("+")}</span>
+        <span className="text-xs text-slate-600">{t("Written as {pattern}", { pattern: dose.join("+") })}</span>
       </fieldset>
 
       {/* Meal */}
       <fieldset className="flex flex-col gap-1.5">
-        <legend className="mb-1.5 text-sm font-semibold text-slate-700">When to take</legend>
+        <legend className="mb-1.5 text-sm font-semibold text-slate-700">{t("When to take")}</legend>
         <div className="flex gap-1 rounded-xl bg-slate-200 p-1">
           {MEALS.map((m) => (
             <button key={m.value} type="button" aria-pressed={meal === m.value} onClick={() => setMeal(m.value)}
               className={`min-h-10 flex-1 rounded-lg text-sm font-semibold ${
                 meal === m.value ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"}`}>
-              {m.label}
+              {t(m.label)}
             </button>
           ))}
         </div>
@@ -147,9 +149,9 @@ export default function MedicineForm({
 
       {/* Duration */}
       <fieldset className="flex flex-col gap-1.5">
-        <legend className="mb-1.5 text-sm font-semibold text-slate-700">For how long</legend>
+        <legend className="mb-1.5 text-sm font-semibold text-slate-700">{t("For how long")}</legend>
         <div className="flex gap-2">
-          <label className="sr-only" htmlFor="duration-amount">Number</label>
+          <label className="sr-only" htmlFor="duration-amount">{t("Number")}</label>
           <input id="duration-amount" inputMode="numeric" value={unit === "ongoing" ? "" : amount}
             disabled={unit === "ongoing"} onChange={(e) => setAmount(e.target.value.replace(/\D/g, "").slice(0, 3))}
             placeholder="0" className="w-16 shrink-0 rounded-lg border border-slate-300 bg-white px-3 text-base font-semibold disabled:bg-slate-100" />
@@ -158,7 +160,7 @@ export default function MedicineForm({
               <button key={u.value} type="button" aria-pressed={unit === u.value} onClick={() => setUnit(u.value)}
                 className={`min-h-10 min-w-0 flex-1 rounded-lg px-0.5 text-xs font-semibold ${
                   unit === u.value ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"}`}>
-                {u.label}
+                {t(u.label)}
               </button>
             ))}
           </div>
@@ -169,7 +171,7 @@ export default function MedicineForm({
       <div className="safe-bottom-lg sticky bottom-0 z-10 -mx-5 -mb-5 border-t border-slate-200 bg-slate-50/95 px-5 pt-3 backdrop-blur">
         <button type="button" disabled={!med} onClick={save}
           className="min-h-12 w-full rounded-xl bg-teal-700 font-semibold text-white disabled:cursor-not-allowed disabled:bg-slate-300">
-          {initial ? "Save changes" : "Add medicine"}
+          {initial ? t("Save changes") : t("Add medicine")}
         </button>
       </div>
     </div>

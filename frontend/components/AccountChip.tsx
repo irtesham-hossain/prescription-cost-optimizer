@@ -1,24 +1,24 @@
 "use client";
 
 import Link from "next/link";
+import { Icon } from "./ui";
+import { useT } from "@/lib/i18n";
 import { useUser } from "@/lib/supabase";
 
-/** Top-right of the home page: "Log in", or the user's initial when logged in. */
+/** Top right of Home: opens Settings. Shows the user's initial when logged in. */
 export default function AccountChip() {
   const { user, loading } = useUser();
-  if (loading) return <span className="h-9 w-16" />;
-  if (!user) {
-    return (
-      <Link href="/login" className="flex min-h-9 items-center rounded-full border border-white/40 px-3.5 text-sm font-semibold text-white">
-        Log in
-      </Link>
-    );
-  }
-  const initial = (user.email || "?").charAt(0).toUpperCase();
+  const { t } = useT();
+  const label = user ? t("Settings and account: {email}", { email: user.email ?? "" }) : t("Settings and account");
   return (
-    <Link href="/saved" aria-label={`Account: ${user.email}`}
-      className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-sm font-bold text-teal-900">
-      {initial}
+    <Link
+      href="/settings"
+      aria-label={label}
+      className={`flex h-9 w-9 items-center justify-center rounded-full ${
+        user ? "bg-white text-sm font-bold text-teal-900" : "border border-white/40 text-white"
+      }`}
+    >
+      {loading ? null : user ? (user.email || "?").charAt(0).toUpperCase() : <Icon name="user" size={20} />}
     </Link>
   );
 }
