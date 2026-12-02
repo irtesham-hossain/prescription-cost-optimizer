@@ -4,11 +4,8 @@ import { useRef, useState } from "react";
 import { BottomNav, Header, Page } from "@/components/ui";
 import SearchBox from "@/components/SearchBox";
 import LiveNote from "@/components/LiveNote";
-<<<<<<< HEAD
-=======
 import OfflineOffer from "@/components/OfflineOffer";
 import { unitLabel } from "@/components/ResultsScreen";
->>>>>>> b371fc3 (bangla and Offline)
 import {
   getAlternatives,
   manualMedicine,
@@ -16,10 +13,7 @@ import {
   type MedicineResult,
   type SearchResult,
 } from "@/lib/api";
-<<<<<<< HEAD
-=======
 import { useT } from "@/lib/i18n";
->>>>>>> b371fc3 (bangla and Offline)
 import { useLivePrices } from "@/lib/useLivePrices";
 
 type Found = Extract<MedicineResult, { found: true }>;
@@ -84,14 +78,11 @@ export default function SearchPage() {
         {result && (
           <>
             <LiveNote live={live} />
-<<<<<<< HEAD
-=======
             {offline && (
               <p role="status" className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
                 {t("Worked out on this phone without internet. Prices are from the saved medicine list, not today's prices.")}
               </p>
             )}
->>>>>>> b371fc3 (bangla and Offline)
             <div className="flex flex-col gap-1.5 rounded-2xl border border-slate-200 bg-white p-4">
               <span className="text-xs text-slate-600">{t("You searched")}</span>
               <div className="flex items-baseline justify-between gap-2">
@@ -132,11 +123,7 @@ export default function SearchPage() {
                     )}
                     <span className="shrink-0 text-right text-sm font-bold">
                       {taka(o.price)}
-<<<<<<< HEAD
-                      {o.source === "live" && <span className="block text-[11px] font-semibold text-teal-700">live</span>}
-=======
                       {o.source === "live" && <span className="block text-[11px] font-semibold text-teal-700">{t("live")}</span>}
->>>>>>> b371fc3 (bangla and Offline)
                     </span>
                   </li>
                 ))}

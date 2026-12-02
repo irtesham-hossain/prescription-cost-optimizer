@@ -63,13 +63,6 @@ export default function ScanPage() {
     return fresh;
   });
 
-  // Today's MedEx prices for every brand on screen, checked in the background
-  const { progress: live, start: startLive, stop: stopLive } = useLivePrices(async () => {
-    const fresh = await getAlternatives(medicines);
-    setResults(fresh);
-    return fresh;
-  });
-
   // Free the photo from memory when leaving the page
   useEffect(() => () => { if (imageUrl) URL.revokeObjectURL(imageUrl); }, [imageUrl]);
 
@@ -113,10 +106,7 @@ export default function ScanPage() {
       const first = await getAlternatives(medicines);
       setResults(first);
       setStep("results");
-<<<<<<< HEAD
-=======
       remember(medicines, first);
->>>>>>> b371fc3 (bangla and Offline)
       startLive(first); // runs after the results are on screen, so the user never waits for it
     } catch (e) {
       setError(t("Could not load alternatives. {reason}", { reason: (e as Error).message }));
@@ -126,10 +116,7 @@ export default function ScanPage() {
 
   function restart() {
     stopLive();
-<<<<<<< HEAD
-=======
     historyId.current = null;
->>>>>>> b371fc3 (bangla and Offline)
     setMedicines([]);
     setResults(null);
     setError(null);
