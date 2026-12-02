@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Header, Page } from "@/components/ui";
 import ScanStart from "@/components/ScanStart";
@@ -9,6 +9,7 @@ import ConfirmScreen from "@/components/ConfirmScreen";
 import MedicineForm from "@/components/MedicineForm";
 import PrescriptionViewer from "@/components/PrescriptionViewer";
 import ResultsScreen from "@/components/ResultsScreen";
+import OfflineOffer from "@/components/OfflineOffer";
 import {
   getAlternatives,
   savePrescription,
@@ -16,6 +17,8 @@ import {
   type AlternativesResponse,
   type ScannedMedicine,
 } from "@/lib/api";
+import { saveToHistory } from "@/lib/history";
+import { useT } from "@/lib/i18n";
 import { stashPendingSave, useUser } from "@/lib/supabase";
 import { useLivePrices } from "@/lib/useLivePrices";
 
@@ -33,6 +36,7 @@ const TITLES: Record<Step, string> = {
 
 export default function ScanPage() {
   const router = useRouter();
+  const { t } = useT();
   const { user } = useUser();
   const [step, setStep] = useState<Step>("start");
   const [imageUrl, setImageUrl] = useState<string | null>(null);
@@ -40,6 +44,24 @@ export default function ScanPage() {
   const [editing, setEditing] = useState<number | null>(null); // null = adding a new one
   const [results, setResults] = useState<AlternativesResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const historyId = useRef<string | null>(null); // this scan's entry in the phone's history
+
+  // Keep the history entry up to date (e.g. after live prices arrive)
+  function remember(meds: ScannedMedicine[], data: AlternativesResponse) {
+    saveToHistory(meds, data, historyId.current ?? undefined)
+      .then((id) => {
+        if (id) historyId.current = id;
+      })
+      .catch(() => {}); // history is a convenience; never block the results
+  }
+
+  // Today's MedEx prices for the picks, checked in the background
+  const { progress: live, start: startLive, stop: stopLive } = useLivePrices(async () => {
+    const fresh = await getAlternatives(medicines);
+    setResults(fresh);
+    remember(medicines, fresh);
+    return fresh;
+  });
 
   // Today's MedEx prices for every brand on screen, checked in the background
   const { progress: live, start: startLive, stop: stopLive } = useLivePrices(async () => {
@@ -71,9 +93,10 @@ export default function ScanPage() {
         return;
       }
       setMedicines(res.medicines);
+      historyId.current = null; // a new scan gets a new history entry
       setStep("confirm");
     } catch (e) {
-      setError((e as Error).message);
+      setError(e instanceof TypeError ? t("Could not reach the server. Check your internet and try again.") : (e as Error).message);
       setStep("start");
     }
   }
@@ -90,15 +113,23 @@ export default function ScanPage() {
       const first = await getAlternatives(medicines);
       setResults(first);
       setStep("results");
+<<<<<<< HEAD
+=======
+      remember(medicines, first);
+>>>>>>> b371fc3 (bangla and Offline)
       startLive(first); // runs after the results are on screen, so the user never waits for it
     } catch (e) {
-      setError(`Could not load alternatives. ${(e as Error).message}`);
+      setError(t("Could not load alternatives. {reason}", { reason: (e as Error).message }));
       setStep("confirm");
     }
   }
 
   function restart() {
     stopLive();
+<<<<<<< HEAD
+=======
+    historyId.current = null;
+>>>>>>> b371fc3 (bangla and Offline)
     setMedicines([]);
     setResults(null);
     setError(null);
@@ -109,7 +140,7 @@ export default function ScanPage() {
 
   return (
     <Page>
-      <Header title={TITLES[step]} onBack={canGoBack ? back : undefined} />
+      <Header title={t(TITLES[step])} onBack={canGoBack ? back : undefined} />
       <section className="flex-1 p-5">
         {step === "start" && <ScanStart onPhoto={handlePhoto} error={error} />}
         {step === "scanning" && <Scanning imageUrl={imageUrl} />}
@@ -136,7 +167,7 @@ export default function ScanPage() {
         {step === "loading" && (
           <div className="flex flex-col items-center gap-4 py-20 text-slate-600">
             <div className="h-10 w-10 animate-spin rounded-full border-4 border-teal-100 border-t-teal-700" />
-            <p>Comparing brands...</p>
+            <p>{t("Comparing brands...")}</p>
           </div>
         )}
         {step === "results" && results && (
@@ -147,9 +178,10 @@ export default function ScanPage() {
             onSave={async (label) => { await savePrescription(medicines, results, label); }}
             onLoginToSave={(label) => {
               stashPendingSave({ medicines, results, label });
-              router.push("/login?next=/saved");
+              router.push(`/login?next=${encodeURIComponent("/saved?tab=account")}`);
             }}
             onRestart={restart}
+            extra={<OfflineOffer />}
           />
         )}
       </section>

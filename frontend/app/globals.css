@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 body {
-  font-family: Arial, Helvetica, sans-serif;
+  /* Bangla letters come from Noto Sans Bengali (loaded in layout.tsx) */
+  font-family: Arial, Helvetica, var(--font-bengali), sans-serif;
 }
 
 /* Fill the part of the screen the user can see. Phone browsers count the

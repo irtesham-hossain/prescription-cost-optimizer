@@ -3,20 +3,23 @@
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Header, Page } from "@/components/ui";
+import { useT } from "@/lib/i18n";
 import { authReady, supabase } from "@/lib/supabase";
 
 // Plain-language versions of Supabase's error messages
-function friendly(msg: string) {
-  if (/invalid login credentials/i.test(msg)) return "Wrong email or password.";
-  if (/already registered|already been registered/i.test(msg)) return "This email already has an account. Log in instead.";
-  if (/email not confirmed/i.test(msg)) return "Please confirm your email first. Check your inbox.";
-  if (/password/i.test(msg) && /6/.test(msg)) return "Password must be at least 6 characters.";
-  if (/rate limit/i.test(msg)) return "Too many tries. Wait a minute and try again.";
+function friendly(msg: string, t: (s: string) => string) {
+  if (/invalid login credentials/i.test(msg)) return t("Wrong email or password.");
+  if (/already registered|already been registered/i.test(msg)) return t("This email already has an account. Log in instead.");
+  if (/email not confirmed/i.test(msg)) return t("Please confirm your email first. Check your inbox.");
+  if (/password/i.test(msg) && /6/.test(msg)) return t("Password must be at least 6 characters.");
+  if (/rate limit/i.test(msg)) return t("Too many tries. Wait a minute and try again.");
+  if (/failed to fetch|network/i.test(msg)) return t("Could not reach the server. Check your internet and try again.");
   return msg;
 }
 
 function LoginForm() {
   const router = useRouter();
+  const { t } = useT();
   const params = useSearchParams();
   const next = params.get("next") || "/saved";
   const [mode, setMode] = useState<"login" | "signup">(params.get("mode") === "signup" ? "signup" : "login");
@@ -44,10 +47,10 @@ function LoginForm() {
         });
         if (error) throw error;
         if (data.session) router.replace(next);
-        else setInfo("Account created. Check your email and tap the link to confirm, then log in.");
+        else setInfo(t("Account created. Check your email and tap the link to confirm, then log in."));
       }
     } catch (err) {
-      setError(friendly((err as Error).message));
+      setError(friendly((err as Error).message, t));
     } finally {
       setBusy(false);
     }
@@ -59,20 +62,20 @@ function LoginForm() {
       provider: "google",
       options: { redirectTo: `${window.location.origin}${next}` },
     });
-    if (error) setError(friendly(error.message));
+    if (error) setError(friendly(error.message, t));
   }
 
   return (
     <section className="flex flex-1 flex-col gap-4 p-5">
       <p className="text-sm text-slate-600">
         {mode === "login"
-          ? "Log in to save prescriptions and see them on any phone."
-          : "Create a free account to save your prescriptions."}
+          ? t("Log in to save prescriptions and see them on any phone.")
+          : t("Create a free account to save your prescriptions.")}
       </p>
 
       {!authReady && (
         <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
-          Login is not set up yet. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local.
+          {t("Login is not set up yet.")} NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY → .env.local
         </p>
       )}
 
@@ -81,34 +84,34 @@ function LoginForm() {
           <button key={m} type="button" role="tab" aria-selected={mode === m}
             onClick={() => { setMode(m); setError(null); setInfo(null); }}
             className={`min-h-11 flex-1 rounded-lg text-sm font-semibold ${mode === m ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"}`}>
-            {m === "login" ? "Log in" : "Sign up"}
+            {m === "login" ? t("Log in") : t("Sign up")}
           </button>
         ))}
       </div>
 
       <form onSubmit={submit} className="flex flex-col gap-3">
-        <label htmlFor="email" className="text-sm font-semibold text-slate-700">Email</label>
+        <label htmlFor="email" className="text-sm font-semibold text-slate-700">{t("Email")}</label>
         <input id="email" type="email" required autoComplete="email" value={email}
           onChange={(e) => setEmail(e.target.value)}
           className="min-h-12 rounded-xl border border-slate-300 bg-white px-3 text-base outline-none focus:border-teal-600" />
-        <label htmlFor="password" className="text-sm font-semibold text-slate-700">Password</label>
+        <label htmlFor="password" className="text-sm font-semibold text-slate-700">{t("Password")}</label>
         <input id="password" type="password" required minLength={6}
           autoComplete={mode === "login" ? "current-password" : "new-password"} value={password}
           onChange={(e) => setPassword(e.target.value)}
           className="min-h-12 rounded-xl border border-slate-300 bg-white px-3 text-base outline-none focus:border-teal-600" />
-        {mode === "signup" && <p className="text-xs text-slate-600">At least 6 characters.</p>}
+        {mode === "signup" && <p className="text-xs text-slate-600">{t("At least 6 characters.")}</p>}
 
         {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
         {info && <p role="status" className="rounded-lg bg-teal-50 p-3 text-sm text-teal-900">{info}</p>}
 
         <button type="submit" disabled={busy || !authReady}
           className="min-h-12 rounded-xl bg-teal-700 font-semibold text-white disabled:bg-slate-300">
-          {busy ? "Please wait..." : mode === "login" ? "Log in" : "Create account"}
+          {busy ? t("Please wait...") : mode === "login" ? t("Log in") : t("Create account")}
         </button>
       </form>
 
       <div className="flex items-center gap-3 text-xs text-slate-500">
-        <span className="h-px flex-1 bg-slate-300" /> or <span className="h-px flex-1 bg-slate-300" />
+        <span className="h-px flex-1 bg-slate-300" /> {t("or")} <span className="h-px flex-1 bg-slate-300" />
       </div>
 
       <button type="button" onClick={google} disabled={!authReady}
@@ -119,16 +122,17 @@ function LoginForm() {
           <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
           <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/>
         </svg>
-        Continue with Google
+        {t("Continue with Google")}
       </button>
     </section>
   );
 }
 
 export default function LoginPage() {
+  const { t } = useT();
   return (
     <Page>
-      <Header title="Log in or sign up" backHref="/" />
+      <Header title={t("Log in or sign up")} backHref="/" />
       <Suspense fallback={null}>
         <LoginForm />
       </Suspense>
