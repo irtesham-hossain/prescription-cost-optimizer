@@ -14,6 +14,7 @@ The photo is processed in memory only and is never saved to disk.
 
 import io
 import os
+import time
 from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
@@ -38,7 +39,17 @@ MAX_UPLOAD_BYTES = 8 * 1024 * 1024   # 8 MB raw upload limit
 MAX_SIDE_PX = 1600                   # resize before sending to Gemini
 ALLOWED_TYPES = {"image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"}
 
-client = genai.Client()  # reads GEMINI_API_KEY from the environment
+# GEMINI_BASE_URL (optional): send Gemini calls through our own Vercel route
+# (frontend/app/api/gemini) when Google rejects this server's location.
+# GEMINI_PROXY_SECRET must match the same variable on Vercel.
+_base = os.getenv("GEMINI_BASE_URL", "").rstrip("/")
+if _base:
+    client = genai.Client(http_options=types.HttpOptions(
+        base_url=_base,
+        headers={"x-pco-secret": os.getenv("GEMINI_PROXY_SECRET", "")},
+    ))
+else:
+    client = genai.Client()  # reads GEMINI_API_KEY from the environment
 
 app = FastAPI(title="Prescription Scanner")
 app.add_middleware(
@@ -120,23 +131,54 @@ def preprocess(image_bytes: bytes) -> bytes:
     return out.getvalue()
 
 
+# Models tried in order. A busy model (503) or a rate limit (429) is retried,
+# then the next model is used. Override with GEMINI_FALLBACK_MODELS="a,b,c".
+FALLBACK_MODELS = [m.strip() for m in os.getenv(
+    "GEMINI_FALLBACK_MODELS", "gemini-3.6-flash,gemini-3.5-flash-lite").split(",") if m.strip()]
+RETRYABLE = ("503", "UNAVAILABLE", "429", "RESOURCE_EXHAUSTED", "overloaded", "high demand")
+
+
+def _call_gemini(model: str, jpeg_bytes: bytes):
+    return client.models.generate_content(
+        model=model,
+        contents=[
+            types.Part.from_bytes(data=jpeg_bytes, mime_type="image/jpeg"),
+            PROMPT,
+        ],
+        config=types.GenerateContentConfig(
+            temperature=0,
+            response_mime_type="application/json",
+            response_schema=ScanResult,
+        ),
+    )
+
+
 def read_prescription(jpeg_bytes: bytes) -> ScanResult:
-    """Send the image to Gemini and get back a validated ScanResult."""
-    try:
-        response = client.models.generate_content(
-            model=GEMINI_MODEL,
-            contents=[
-                types.Part.from_bytes(data=jpeg_bytes, mime_type="image/jpeg"),
-                PROMPT,
-            ],
-            config=types.GenerateContentConfig(
-                temperature=0,
-                response_mime_type="application/json",
-                response_schema=ScanResult,
-            ),
-        )
-    except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Scanner service error: {exc}")
+    """Send the image to Gemini and get back a validated ScanResult.
+
+    Busy models are retried with a short wait, then the next model in
+    FALLBACK_MODELS is tried, so one overloaded model doesn't break scanning.
+    """
+    models = [GEMINI_MODEL] + [m for m in FALLBACK_MODELS if m != GEMINI_MODEL]
+    response, last_exc = None, None
+    for model in models:
+        for attempt in range(2):            # 2 tries per model
+            try:
+                response = _call_gemini(model, jpeg_bytes)
+                break
+            except Exception as exc:
+                last_exc = exc
+                msg = str(exc)
+                if not any(k in msg for k in RETRYABLE):
+                    raise HTTPException(status_code=502, detail=f"Scanner service error: {exc}")
+                time.sleep(1.5 * (attempt + 1))  # 1.5 s, then 3 s
+        if response is not None:
+            break
+    if response is None:
+        raise HTTPException(
+            status_code=503,
+            detail="The reading service is busy right now. Please try again in a minute, or type your medicines in.",
+        ) from last_exc
 
     if response.parsed is not None:
         return response.parsed
