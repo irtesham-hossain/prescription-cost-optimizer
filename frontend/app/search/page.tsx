@@ -5,11 +5,7 @@ import { BottomNav, Header, Icon, Page, stagger } from "@/components/ui";
 import SearchBox from "@/components/SearchBox";
 import LiveNote from "@/components/LiveNote";
 import OfflineOffer from "@/components/OfflineOffer";
-<<<<<<< HEAD
-import { unitLabel } from "@/components/ResultsScreen";
-=======
 import { LiveTag, unitLabel } from "@/components/ResultsScreen";
->>>>>>> a239f90 (New Frontend)
 import {
   getAlternatives,
   manualMedicine,
@@ -108,23 +104,14 @@ export default function SearchPage() {
 
         {result && (
           <>
-<<<<<<< HEAD
-            <LiveNote live={live} />
-=======
             <LiveNote live={live} search />
->>>>>>> a239f90 (New Frontend)
             {offline && (
               <p role="status" className="rounded-2xl bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
                 {t("Worked out on this phone without internet. Prices are from the saved medicine list, not today's prices.")}
               </p>
             )}
-<<<<<<< HEAD
-            <div className="flex flex-col gap-1.5 rounded-2xl border border-slate-200 bg-white p-4">
-              <span className="text-xs text-slate-600">{t("You searched")}</span>
-=======
             <div className="pop flex flex-col gap-1.5 rounded-[24px] bg-teal-900 p-4 text-white">
               <span className="text-[11px] font-bold uppercase tracking-wider text-teal-300">{t("You searched")}</span>
->>>>>>> a239f90 (New Frontend)
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-[22px] font-extrabold leading-tight">{result.prescribed.brand} {result.strength}</span>
                 <span className="text-[22px] font-extrabold">{taka(result.prescribed.price)}</span>
@@ -168,11 +155,7 @@ export default function SearchPage() {
                     )}
                     <span className="flex shrink-0 flex-col items-end gap-0.5 text-right text-sm font-extrabold text-teal-800">
                       {taka(o.price)}
-<<<<<<< HEAD
-                      {o.source === "live" && <span className="block text-[11px] font-semibold text-teal-700">{t("live")}</span>}
-=======
                       {o.source === "live" && <LiveTag />}
->>>>>>> a239f90 (New Frontend)
                     </span>
                   </li>
                 ))}
