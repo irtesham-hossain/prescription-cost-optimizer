@@ -227,7 +227,7 @@ export default function ResultsScreen({
       {data.offline && (
         <div role="status" className="flex items-start gap-2 rounded-2xl bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
           <Icon name="offline" size={16} className="mt-px shrink-0" />
-          {t("Worked out on this phone without internet. Prices are from the saved medicine list, not today's prices.")}
+          {t("Worked out on this phone without internet. Prices marked Live are the newest seen; others are from the saved medicine list.")}
         </div>
       )}
 

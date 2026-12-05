@@ -3,7 +3,7 @@
 // Search and alternatives fall back to the offline medicine list (lib/offline.ts)
 // when there is no internet and the user has saved the list on this phone.
 
-import { offlineAlternatives, offlineSearch, packReady } from "./offline";
+import { offlineAlternatives, offlineSearch, packReady, rememberLivePrices } from "./offline";
 
 export const API = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
@@ -113,14 +113,17 @@ export async function getAlternatives(medicines: ScannedMedicine[]): Promise<Alt
     })),
   };
   return withOffline(
-    async () =>
-      check(
+    async () => {
+      const data: AlternativesResponse = await check(
         await fetch(`${API}/alternatives`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(body),
         }),
-      ),
+      );
+      rememberLivePrices(data); // so offline search uses today's prices too
+      return data;
+    },
     () => offlineAlternatives(medicines),
   );
 }

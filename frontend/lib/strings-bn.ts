@@ -130,8 +130,8 @@ export const BN: Record<string, string> = {
     "একই জেনেরিক, মাত্রা ও ধরন। অনুগ্রহ করে ডাক্তার বা ফার্মাসিস্টের সাথে কথা বলুন।",
   "No internet. Saving to your account needs internet.": "ইন্টারনেট নেই। অ্যাকাউন্টে সেভ করতে ইন্টারনেট লাগবে।",
   "Could not save. Try again.": "সেভ করা যায়নি। আবার চেষ্টা করুন।",
-  "Worked out on this phone without internet. Prices are from the saved medicine list, not today's prices.":
-    "ইন্টারনেট ছাড়া এই ফোনেই হিসাব করা হয়েছে। দাম সেভ করা তালিকা থেকে, আজকের দাম নয়।",
+  "Worked out on this phone without internet. Prices marked Live are the newest seen; others are from the saved medicine list.":
+    "ইন্টারনেট ছাড়া এই ফোনেই হিসাব করা হয়েছে। লাইভ চিহ্নিত দাম সবচেয়ে নতুন দেখা দাম; বাকি দাম সেভ করা তালিকা থেকে।",
   "You could save": "আপনি সাশ্রয় করতে পারেন",
   "Prescribed {a} · with your picks {b}": "প্রেসক্রিপশনে {a} · আপনার পছন্দে {b}",
   "Share list": "তালিকা শেয়ার",

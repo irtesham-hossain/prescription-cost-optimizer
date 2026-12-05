@@ -25,6 +25,8 @@ type BrandRow = [
   unitLabel: string,
   unitPrice: number,
   availability: number,
+  live?: number, // 1 = price from MedEx (live), when the list was built from the database
+  date?: string, // date of that live price (YYYY-MM-DD)
 ];
 
 export type Pack = {
@@ -159,6 +161,8 @@ type Brand = {
   unitLabel: string;
   unitPrice: number;
   availability: number;
+  source: "dataset" | "live";
+  date: string | null; // null = the list's dataset date
 };
 
 type Group = { generic: string; noSubstitute: boolean; strength: string; form: string };
@@ -166,7 +170,10 @@ type Group = { generic: string; noSubstitute: boolean; strength: string; form: s
 type Index = { meta: { version: string; dataset_date: string }; brands: Brand[]; byGroup: Map<number, Brand[]>; groups: Map<number, Group> };
 
 async function index(): Promise<Index> {
-  if (memory) return memory;
+  if (memory) {
+    applyLivePrices(memory);
+    return memory;
+  }
   const pack = await idbGet<Pack>("pack", "data");
   if (!pack) throw new Error("The medicine list is not saved on this phone.");
   const groups = new Map<number, Group>();
@@ -174,7 +181,7 @@ async function index(): Promise<Index> {
     const [generic, noSub] = pack.generics[g];
     groups.set(id, { generic, noSubstitute: noSub === 1, strength, form });
   }
-  const brands: Brand[] = pack.brands.map(([id, name, group, maker, price, unit, unitLabel, unitPrice, availability]) => ({
+  const brands: Brand[] = pack.brands.map(([id, name, group, maker, price, unit, unitLabel, unitPrice, availability, live, liveDate]) => ({
     id,
     name,
     lower: name.toLowerCase(),
@@ -186,6 +193,8 @@ async function index(): Promise<Index> {
     unitLabel,
     unitPrice,
     availability,
+    source: live === 1 ? "live" : "dataset",
+    date: live === 1 && liveDate ? liveDate : null,
   }));
   const byGroup = new Map<number, Brand[]>();
   for (const b of brands) {
@@ -195,6 +204,8 @@ async function index(): Promise<Index> {
     else byGroup.set(b.group, [b]);
   }
   memory = { meta: { version: pack.version, dataset_date: pack.dataset_date }, brands, byGroup, groups };
+  liveSeen = ""; // fresh list: apply the saved live prices again
+  applyLivePrices(memory);
   return memory;
 }
 
@@ -310,8 +321,8 @@ function asOption(b: Brand, date: string): Option {
     unit: b.unit,
     pack_price: b.unitPrice,
     pack_label: b.unitLabel,
-    source: "dataset",
-    date,
+    source: b.source,
+    date: b.date ?? date,
   };
 }
 
@@ -392,4 +403,62 @@ export async function offlineAlternatives(medicines: ScannedMedicine[]): Promise
     });
   }
   return { total_saving: round2(total), medicines: results, offline: true };
+}
+
+// ---------------------------------------------------------------------------
+// Live prices this phone has already seen online. Offline search uses them
+// instead of the older dataset price, so offline answers stay up to date.
+// ---------------------------------------------------------------------------
+
+const LIVE_KEY = "pco_live_prices";
+const LIVE_MAX = 3000;
+// brand_id -> [compare price, compare unit, pack price, pack label, date]
+type LiveEntry = [number, string, number, string, string];
+let liveSeen = ""; // the stored value last applied to the index
+
+function readLive(): Record<string, LiveEntry> {
+  try {
+    return JSON.parse(localStorage.getItem(LIVE_KEY) || "{}");
+  } catch {
+    return {};
+  }
+}
+
+/** Keep the live (MedEx) prices from an online answer. */
+export function rememberLivePrices(data: AlternativesResponse) {
+  if (data.offline) return;
+  const live = readLive();
+  let changed = false;
+  for (const m of data.medicines) {
+    if (!m.found) continue;
+    for (const o of [m.prescribed, m.cheapest, m.best, m.recommended, ...m.all_options]) {
+      if (o.source !== "live" || !o.date) continue;
+      const old = live[o.brand_id];
+      if (old && old[4] >= o.date) continue;
+      live[o.brand_id] = [o.price, o.unit, o.pack_price, o.pack_label, o.date];
+      changed = true;
+    }
+  }
+  if (!changed) return;
+  const keep = Object.entries(live).sort((a, b) => b[1][4].localeCompare(a[1][4])).slice(0, LIVE_MAX);
+  try {
+    localStorage.setItem(LIVE_KEY, JSON.stringify(Object.fromEntries(keep)));
+  } catch {}
+}
+
+function applyLivePrices(idx: Index) {
+  let raw = "";
+  try {
+    raw = localStorage.getItem(LIVE_KEY) || "";
+  } catch {}
+  if (!raw || raw === liveSeen) return;
+  liveSeen = raw;
+  const live = readLive();
+  for (const b of idx.brands) {
+    const e = live[b.id];
+    if (!e || e[0] <= 0) continue;
+    if (b.date && b.date >= e[4]) continue; // the list already has a newer price
+    [b.price, b.unit, b.unitPrice, b.unitLabel, b.date] = e;
+    b.source = "live";
+  }
 }

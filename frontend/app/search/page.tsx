@@ -107,7 +107,7 @@ export default function SearchPage() {
             <LiveNote live={live} search />
             {offline && (
               <p role="status" className="rounded-2xl bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
-                {t("Worked out on this phone without internet. Prices are from the saved medicine list, not today's prices.")}
+                {t("Worked out on this phone without internet. Prices marked Live are the newest seen; others are from the saved medicine list.")}
               </p>
             )}
             <div className="pop flex flex-col gap-1.5 rounded-[24px] bg-teal-900 p-4 text-white">
