@@ -15,7 +15,7 @@ export default function AccountChip() {
       href="/settings"
       aria-label={label}
       className={`flex h-9 w-9 items-center justify-center rounded-full ${
-        user ? "bg-white text-sm font-bold text-teal-900" : "border border-white/40 text-white"
+        user ? "border-2 border-teal-300 bg-teal-900 text-sm font-extrabold text-white" : "bg-white/15 text-white hover:bg-white/25"
       }`}
     >
       {loading ? null : user ? (user.email || "?").charAt(0).toUpperCase() : <Icon name="user" size={20} />}

@@ -47,24 +47,59 @@ export function Icon({ name, size = 22, className = "" }: { name: string; size?:
   );
 }
 
-/** Top bar. Give onBack for an in-page step, or backHref for another page; neither = no arrow. */
-export function Header({ title, onBack, backHref }: { title: string; onBack?: () => void; backHref?: string }) {
+/** Gentle moving wave along the bottom edge of the teal header (design G). */
+export function Wave({ fill = "#ffffff", moving = false }: { fill?: string; moving?: boolean }) {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 -bottom-px block h-6 overflow-hidden">
+      <svg viewBox="0 0 780 24" preserveAspectRatio="none" className={`block h-6 w-[200%] ${moving ? "wave-flow" : ""}`}>
+        <path d="M0 15C80 0 150 26 230 12C300 1 350 9 390 5C470 0 540 26 620 12C690 1 740 9 780 5V24H0Z" fill={fill} />
+      </svg>
+    </span>
+  );
+}
+
+/** "--i" for staggered entrance animations */
+export const stagger = (i: number) => ({ "--i": i }) as React.CSSProperties;
+
+/**
+ * Teal top bar with a wave edge. Give onBack for an in-page step, or backHref for another page;
+ * neither = no arrow. Anything in children sits under the title, inside the teal area.
+ */
+export function Header({
+  title,
+  onBack,
+  backHref,
+  right,
+  children,
+}: {
+  title: string;
+  onBack?: () => void;
+  backHref?: string;
+  right?: React.ReactNode;
+  children?: React.ReactNode;
+}) {
   const router = useRouter();
   const { t } = useT();
   const showBack = onBack || backHref;
   return (
-    <header className="sticky top-0 z-20 flex min-h-[60px] items-center gap-1 bg-teal-900 px-4 text-white">
-      {showBack && (
-        <button
-          type="button"
-          aria-label={t("Go back")}
-          onClick={() => (onBack ? onBack() : router.push(backHref!))}
-          className="-ml-2 flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/10"
-        >
-          <Icon name="back" size={24} />
-        </button>
-      )}
-      <h1 className="text-lg font-semibold">{title}</h1>
+    // A tall header (with children) scrolls away; a plain one stays on top
+    <header className={`${children ? "relative" : "sticky top-0"} z-20 bg-teal-700 px-4 pb-7 pt-3 text-white`}>
+      <div className="flex min-h-11 items-center gap-2">
+        {showBack && (
+          <button
+            type="button"
+            aria-label={t("Go back")}
+            onClick={() => (onBack ? onBack() : router.push(backHref!))}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15 hover:bg-white/25"
+          >
+            <Icon name="back" size={20} />
+          </button>
+        )}
+        <h1 className="flex-1 truncate text-lg font-extrabold tracking-tight">{title}</h1>
+        {right}
+      </div>
+      {children && <div className="mt-3">{children}</div>}
+      <Wave />
     </header>
   );
 }
@@ -72,26 +107,29 @@ export function Header({ title, onBack, backHref }: { title: string; onBack?: ()
 const NAV = [
   { href: "/", label: "Home", icon: "home" },
   { href: "/scan", label: "Scan", icon: "scan" },
+  { href: "/search", label: "Search", icon: "search" },
   { href: "/saved", label: "Saved", icon: "saved" },
-  { href: "/pharmacy", label: "Pharmacy", icon: "pin" },
 ];
 
 export function BottomNav() {
   const path = usePathname();
   const { t } = useT();
   return (
-    <nav className="safe-bottom sticky bottom-0 z-20 flex justify-around border-t border-slate-200 bg-white px-2 pt-1.5">
+    <nav className="safe-bottom sticky bottom-0 z-30 mt-auto flex justify-around border-t border-teal-100 bg-white/95 px-2 pt-1.5 backdrop-blur">
       {NAV.map((n) => {
         const active = n.href === "/" ? path === "/" : path.startsWith(n.href);
         return (
           <Link
             key={n.href}
             href={n.href}
-            className={`flex min-w-16 flex-col items-center gap-1 px-3 py-2 text-xs ${
-              active ? "font-semibold text-teal-700" : "font-medium text-slate-500"
+            aria-current={active ? "page" : undefined}
+            className={`flex min-w-16 flex-col items-center gap-0.5 px-2 py-1.5 text-[11px] ${
+              active ? "font-bold text-teal-700" : "font-medium text-slate-500"
             }`}
           >
-            <Icon name={n.icon} />
+            <span className={`flex h-8 w-12 items-center justify-center rounded-full transition-colors ${active ? "bg-teal-50" : ""}`}>
+              <Icon name={n.icon} />
+            </span>
             {t(n.label)}
           </Link>
         );
@@ -106,7 +144,7 @@ export function AdSlot({ text, compact = false }: { text: string; compact?: bool
   return (
     <aside
       aria-label={t("Advertisement")}
-      className={`flex items-center gap-3 rounded-xl border border-dashed border-slate-400 bg-white px-3.5 ${
+      className={`flex items-center gap-3 rounded-2xl border border-dashed border-teal-200 bg-teal-50/50 px-3.5 ${
         compact ? "min-h-14 py-2" : "min-h-[72px] py-3"
       }`}
     >
@@ -137,7 +175,7 @@ function OfflineBar() {
 
 export function Page({ children }: { children: React.ReactNode }) {
   return (
-    <main className="app-page mx-auto flex max-w-md flex-col bg-slate-50">
+    <main className="app-page mx-auto flex max-w-md flex-col bg-white shadow-sm">
       <OfflineBar />
       {children}
     </main>

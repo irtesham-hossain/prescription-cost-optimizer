@@ -74,16 +74,16 @@ function LoginForm() {
       </p>
 
       {!authReady && (
-        <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+        <p role="alert" className="rounded-2xl bg-amber-50 p-3.5 text-sm text-amber-900">
           {t("Login is not set up yet.")} NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY → .env.local
         </p>
       )}
 
-      <div className="flex gap-1 rounded-xl bg-slate-200 p-1" role="tablist">
+      <div className="flex gap-1 rounded-full border border-teal-100 bg-teal-50 p-1" role="tablist">
         {(["login", "signup"] as const).map((m) => (
           <button key={m} type="button" role="tab" aria-selected={mode === m}
             onClick={() => { setMode(m); setError(null); setInfo(null); }}
-            className={`min-h-11 flex-1 rounded-lg text-sm font-semibold ${mode === m ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"}`}>
+            className={`min-h-10 flex-1 rounded-full text-sm font-bold transition-colors ${mode === m ? "bg-teal-700 text-white shadow-sm" : "text-teal-700"}`}>
             {m === "login" ? t("Log in") : t("Sign up")}
           </button>
         ))}
@@ -93,19 +93,19 @@ function LoginForm() {
         <label htmlFor="email" className="text-sm font-semibold text-slate-700">{t("Email")}</label>
         <input id="email" type="email" required autoComplete="email" value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="min-h-12 rounded-xl border border-slate-300 bg-white px-3 text-base outline-none focus:border-teal-600" />
+          className="min-h-12 rounded-2xl border border-teal-100 bg-teal-50/50 px-3.5 text-base outline-none focus:border-teal-600 focus:bg-white" />
         <label htmlFor="password" className="text-sm font-semibold text-slate-700">{t("Password")}</label>
         <input id="password" type="password" required minLength={6}
           autoComplete={mode === "login" ? "current-password" : "new-password"} value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="min-h-12 rounded-xl border border-slate-300 bg-white px-3 text-base outline-none focus:border-teal-600" />
+          className="min-h-12 rounded-2xl border border-teal-100 bg-teal-50/50 px-3.5 text-base outline-none focus:border-teal-600 focus:bg-white" />
         {mode === "signup" && <p className="text-xs text-slate-600">{t("At least 6 characters.")}</p>}
 
-        {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
-        {info && <p role="status" className="rounded-lg bg-teal-50 p-3 text-sm text-teal-900">{info}</p>}
+        {error && <p role="alert" className="rounded-2xl bg-red-50 p-3.5 text-sm text-red-800">{error}</p>}
+        {info && <p role="status" className="rounded-2xl bg-teal-50 p-3.5 text-sm text-teal-900">{info}</p>}
 
         <button type="submit" disabled={busy || !authReady}
-          className="min-h-12 rounded-xl bg-teal-700 font-semibold text-white disabled:bg-slate-300">
+          className="min-h-12 rounded-full bg-teal-700 font-bold text-white disabled:bg-slate-300">
           {busy ? t("Please wait...") : mode === "login" ? t("Log in") : t("Create account")}
         </button>
       </form>
@@ -115,7 +115,7 @@ function LoginForm() {
       </div>
 
       <button type="button" onClick={google} disabled={!authReady}
-        className="flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-slate-300 bg-white font-semibold text-slate-800 disabled:opacity-50">
+        className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-slate-300 bg-white font-semibold text-slate-800 disabled:opacity-50">
         <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
           <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>
           <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>

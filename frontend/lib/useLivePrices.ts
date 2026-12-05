@@ -46,7 +46,8 @@ export function useLivePrices(reload: () => Promise<AlternativesResponse | null>
   useEffect(() => stop, [stop]); // stop when the page closes
 
   const start = useCallback(
-    async (data: AlternativesResponse) => {
+    /** `extra`: more brand ids to check, e.g. the cheaper brands shown on the search page */
+    async (data: AlternativesResponse, extra: number[] = []) => {
       stop();
       if (data.offline) {
         setProgress(LIVE_IDLE); // worked out offline: live prices need internet
@@ -54,7 +55,7 @@ export function useLivePrices(reload: () => Promise<AlternativesResponse | null>
       }
       const me = run.current;
       const began = Date.now();
-      let ids = brandsToCheck(data);
+      let ids = [...new Set([...brandsToCheck(data), ...extra])];
       if (ids.length === 0) {
         setProgress(LIVE_IDLE);
         return;

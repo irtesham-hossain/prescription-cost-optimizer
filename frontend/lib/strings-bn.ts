@@ -24,17 +24,13 @@ export const BN: Record<string, string> = {
   "Home": "হোম",
   "Scan": "স্ক্যান",
   "Saved": "সেভ করা",
-  "Pharmacy": "ফার্মেসি",
   "Pay less for the same medicine": "একই ওষুধ, কম দামে",
   "Same generic, same strength, same form. Cheaper brand.": "একই জেনেরিক, একই মাত্রা, একই ধরন। কম দামের ব্র্যান্ড।",
   "Scan prescription": "প্রেসক্রিপশন স্ক্যান",
   "Take a photo and find cheaper brands": "ছবি তুলে সস্তা ব্র্যান্ড খুঁজুন",
   "Search medicine price": "ওষুধের দাম খুঁজুন",
-  "Check one medicine and its cheaper options": "একটি ওষুধ ও তার সস্তা বিকল্প দেখুন",
   "Saved prescriptions": "সেভ করা প্রেসক্রিপশন",
-  "Your scan history and saved lists": "স্ক্যানের ইতিহাস ও সেভ করা তালিকা",
   "Nearby pharmacies": "কাছের ফার্মেসি",
-  "Find, call or get directions": "খুঁজুন, কল করুন বা পথ দেখুন",
   "Banner space for health partners: diagnostic labs, health checkups, insurance":
     "স্বাস্থ্য পার্টনারদের ব্যানার: ডায়াগনস্টিক ল্যাব, হেলথ চেকআপ, বিমা",
   "Settings and account": "সেটিংস ও অ্যাকাউন্ট",
@@ -196,9 +192,6 @@ export const BN: Record<string, string> = {
 
   // ----- Saved prescriptions and history -----
   "History": "ইতিহাস",
-  "Your recent scans, kept only on this phone.": "আপনার সাম্প্রতিক স্ক্যান, শুধু এই ফোনে রাখা।",
-  "No scans yet": "এখনো কোনো স্ক্যান নেই",
-  "Every prescription you scan will appear here.": "আপনি যে প্রেসক্রিপশন স্ক্যান করবেন, তা এখানে দেখা যাবে।",
   "History is turned off": "ইতিহাস বন্ধ আছে",
   "Turn it on in Settings": "সেটিংসে চালু করুন",
   "History is turned off, so new scans are not added.": "ইতিহাস বন্ধ, তাই নতুন স্ক্যান যোগ হচ্ছে না।",
@@ -270,13 +263,7 @@ export const BN: Record<string, string> = {
   "Delete the offline medicine list from this phone?": "এই ফোন থেকে অফলাইন ওষুধের তালিকা মুছবেন?",
   "Connect to the internet to save the list.": "তালিকা সেভ করতে ইন্টারনেটে যুক্ত হন।",
   "Scan history": "স্ক্যানের ইতিহাস",
-  "Keep my scans on this phone": "আমার স্ক্যান এই ফোনে রাখুন",
-  "Your last {max} scans are kept only on this phone, not on our server. Anyone who uses this phone can see them.":
-    "আপনার শেষ {max}টি স্ক্যান শুধু এই ফোনে থাকে, আমাদের সার্ভারে নয়। এই ফোন যে ব্যবহার করবে, সে-ই এগুলো দেখতে পাবে।",
-  "{n} scan saved": "{n}টি স্ক্যান সেভ আছে",
-  "{n} scans saved": "{n}টি স্ক্যান সেভ আছে",
   "Clear history": "ইতিহাস মুছুন",
-  "Delete all scan history on this phone? This cannot be undone.": "এই ফোনের সব স্ক্যান ইতিহাস মুছবেন? এটি আর ফেরানো যাবে না।",
   "About this app": "অ্যাপ সম্পর্কে",
   "Version {v}": "ভার্সন {v}",
 
@@ -300,4 +287,29 @@ export const BN: Record<string, string> = {
   "Important:": "জরুরি:",
   "This app compares prices only. It is not medical advice. Ask your doctor or pharmacist before changing any medicine.":
     "এই অ্যাপ শুধু দাম তুলনা করে। এটি চিকিৎসা পরামর্শ নয়। কোনো ওষুধ বদলানোর আগে ডাক্তার বা ফার্মাসিস্টকে জিজ্ঞেস করুন।",
+
+  // Design update (Dec 2026)
+  "Search": "খুঁজুন",
+  "See all": "সব দেখুন",
+  "Step {n} of 3": "ধাপ {n}/3",
+  "Sure": "নিশ্চিত",
+  "Not logged in": "লগ ইন করা নেই",
+  "Logged in": "লগ ইন করা আছে",
+  "Type at least 2 letters of a brand name to see its price and cheaper brands.":
+    "দাম আর কম দামের ব্র্যান্ড দেখতে ব্র্যান্ডের নামের অন্তত 2টি অক্ষর লিখুন।",
+  "This medicine and the cheaper brands shown below. Prices update as they come in.":
+    "এই ওষুধ আর নিচে দেখানো কম দামের ব্র্যান্ডগুলো। দাম এলে সাথে সাথে বদলে যাবে।",
+  "Prices marked live are from MedEx today.": "লাইভ লেখা দামগুলো আজ MedEx থেকে নেওয়া।",
+  // History now includes searches
+  "Recent": "সাম্প্রতিক",
+  "Nothing here yet": "এখনো কিছু নেই",
+  "Your recent scans and searches, kept only on this phone.": "আপনার সাম্প্রতিক স্ক্যান আর খোঁজা ওষুধ, শুধু এই ফোনে রাখা।",
+  "Every prescription you scan and every medicine you search will appear here.":
+    "আপনি যে প্রেসক্রিপশন স্ক্যান করবেন আর যে ওষুধ খুঁজবেন, সব এখানে দেখা যাবে।",
+  "Delete all history on this phone? This cannot be undone.": "এই ফোনের সব হিস্ট্রি মুছে ফেলবেন? এটা আর ফেরানো যাবে না।",
+  "Keep my scans and searches on this phone": "আমার স্ক্যান আর খোঁজা ওষুধ এই ফোনে রাখুন",
+  "Your last {max} scans and searches are kept only on this phone, not on our server. Anyone who uses this phone can see them.":
+    "আপনার শেষ {max}টি স্ক্যান আর খোঁজা ওষুধ শুধু এই ফোনে রাখা হয়, আমাদের সার্ভারে নয়। এই ফোন যে ব্যবহার করবে সে-ও এগুলো দেখতে পারবে।",
+  "{n} item saved": "{n}টি রাখা আছে",
+  "{n} items saved": "{n}টি রাখা আছে",
 };

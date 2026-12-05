@@ -22,7 +22,7 @@ export default function OfflineOffer() {
 
   if (done) {
     return (
-      <p role="status" className="flex items-center gap-2 rounded-xl bg-teal-50 p-3 text-sm text-teal-900">
+      <p role="status" className="flex items-center gap-2 rounded-2xl bg-teal-50 p-3.5 text-sm text-teal-900">
         <Icon name="check" size={18} /> {t("Saved. You can now search medicines without internet.")}
       </p>
     );
@@ -34,8 +34,8 @@ export default function OfflineOffer() {
   }
 
   return (
-    <div className="flex flex-col gap-2.5 rounded-2xl border-2 border-teal-700 bg-white p-4">
-      <p className="flex items-center gap-2 font-semibold">
+    <div className="rise flex flex-col gap-2.5 rounded-[22px] bg-amber-50 p-4 ring-1 ring-amber-200">
+      <p className="flex items-center gap-2 font-extrabold">
         <Icon name="download" size={20} className="text-teal-700" /> {t("Search medicines without internet?")}
       </p>
       <p className="text-sm text-slate-600">
@@ -53,7 +53,7 @@ export default function OfflineOffer() {
             setOfflineConsent("no");
             setAsked(true);
           }}
-          className="min-h-11 flex-1 rounded-xl border-2 border-slate-300 text-sm font-semibold text-slate-700"
+          className="min-h-11 flex-1 rounded-full border border-slate-300 text-sm font-semibold text-slate-700"
         >
           {t("Not now")}
         </button>
@@ -61,7 +61,7 @@ export default function OfflineOffer() {
           type="button"
           onClick={save}
           disabled={pack.state === "saving"}
-          className="min-h-11 flex-1 rounded-xl bg-teal-700 text-sm font-semibold text-white disabled:bg-slate-300"
+          className="min-h-11 flex-1 rounded-full bg-teal-700 text-sm font-bold text-white disabled:bg-slate-300"
         >
           {pack.state === "saving" ? t("Saving...") : t("Save on this phone")}
         </button>

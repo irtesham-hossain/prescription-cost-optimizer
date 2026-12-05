@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useCallback, useEffect, useState } from "react";
-import { AdSlot, BottomNav, Header, Icon, Page } from "@/components/ui";
+import { AdSlot, BottomNav, Header, Icon, Page, stagger } from "@/components/ui";
 import ResultsScreen from "@/components/ResultsScreen";
 import {
   deletePrescription,
@@ -48,6 +48,8 @@ function ListItem({
   saving,
   note,
   onOpen,
+  index = 0,
+  kind,
 }: {
   title: string;
   subtitle?: string;
@@ -55,18 +57,30 @@ function ListItem({
   saving: number;
   note: string | null;
   onOpen: () => void;
+  index?: number;
+  kind?: "scan" | "search";
 }) {
   const { t } = useT();
   return (
-    <button type="button" onClick={onOpen} className="flex flex-col gap-1.5 rounded-2xl border border-slate-200 bg-white p-3.5 text-left">
+    <button type="button" onClick={onOpen} style={stagger(index)}
+      className={`rise flex flex-col gap-1.5 rounded-[22px] p-4 text-left ${index === 0 ? "bg-teal-100" : "border border-teal-100 bg-teal-50/60"}`}>
       <span className="flex w-full items-start justify-between gap-2">
-        <span className="font-semibold">{title}</span>
-        <span className="shrink-0 text-sm font-semibold text-teal-700">{t("Save {amount}", { amount: taka(saving) })}</span>
+        <span className="flex items-center gap-1.5 text-xs font-bold text-teal-800">
+          {kind && (
+            <span className="flex items-center gap-1 rounded-full bg-white/80 px-2 py-0.5 text-[11px]">
+              <Icon name={kind === "search" ? "search" : "scan"} size={12} /> {t(kind === "search" ? "Search" : "Scan")}
+            </span>
+          )}
+          {title}
+        </span>
+        {saving > 0 && (
+          <span className="shrink-0 rounded-full bg-teal-700 px-2.5 py-0.5 text-xs font-bold text-white">{t("Save {amount}", { amount: taka(saving) })}</span>
+        )}
       </span>
       {subtitle && <span className="text-xs text-slate-500">{subtitle}</span>}
-      <span className="text-[13px] text-slate-600">{medicinesText}</span>
+      <span className="text-[16px] font-extrabold leading-snug text-slate-900">{medicinesText}</span>
       {note && (
-        <span className="flex w-fit items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900">
+        <span className="flex w-fit items-center gap-1 rounded-full bg-amber-200 px-2.5 py-1 text-xs font-bold text-amber-950">
           <Icon name="bell" size={13} /> {note}
         </span>
       )}
@@ -95,7 +109,13 @@ export default function SavedPage() {
     // After logging in to save, come back to the account tab
     if (new URLSearchParams(window.location.search).get("tab") === "account") setTab("account");
     setHistoryOn(historyEnabled());
-    listHistory().then(setHistory).catch(() => setHistory([]));
+    const openId = new URLSearchParams(window.location.search).get("open");
+    listHistory()
+      .then((h) => {
+        setHistory(h);
+        if (openId) setOpenHistory(h.find((x) => x.id === openId) ?? null);
+      })
+      .catch(() => setHistory([]));
   }, []);
 
   const load = useCallback(async () => {
@@ -144,7 +164,7 @@ export default function SavedPage() {
         <section className="flex flex-1 flex-col gap-3 p-5">
           <ResultsScreen data={open.results} saved />
           <button type="button" onClick={() => remove(open)}
-            className="flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-red-700 font-semibold text-red-700">
+            className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-red-200 bg-red-50 font-bold text-red-700">
             <Icon name="trash" size={18} /> {t("Delete this prescription")}
           </button>
         </section>
@@ -173,7 +193,7 @@ export default function SavedPage() {
             }}
           />
           <button type="button" onClick={() => removeHistory(h)}
-            className="flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-red-700 font-semibold text-red-700">
+            className="flex min-h-12 items-center justify-center gap-2 rounded-full border border-red-200 bg-red-50 font-bold text-red-700">
             <Icon name="trash" size={18} /> {t("Delete from history")}
           </button>
         </section>
@@ -188,28 +208,29 @@ export default function SavedPage() {
 
   return (
     <Page>
-      <Header title={t("Saved prescriptions")} backHref="/" />
-      <section className="flex flex-1 flex-col gap-3 p-5">
-        <div className="flex gap-1 rounded-xl bg-slate-200 p-1" role="tablist" aria-label={t("Saved prescriptions")}>
+      <Header title={t("Saved prescriptions")} backHref="/">
+        <div className="flex gap-1 rounded-full bg-white/15 p-1" role="tablist" aria-label={t("Saved prescriptions")}>
           {tabs.map((x) => (
             <button key={x.key} type="button" role="tab" aria-selected={tab === x.key} onClick={() => setTab(x.key)}
-              className={`min-h-11 flex-1 rounded-lg text-sm font-semibold ${tab === x.key ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"}`}>
+              className={`min-h-10 flex-1 rounded-full text-sm font-extrabold transition-colors ${tab === x.key ? "bg-white text-teal-800 shadow-sm" : "text-white"}`}>
               {x.label}
             </button>
           ))}
         </div>
+      </Header>
+      <section className="flex flex-1 flex-col gap-3 px-5 pb-5 pt-1">
 
         {tab === "history" && (
           <>
-            <p className="text-xs text-slate-500">{t("Your recent scans, kept only on this phone.")}</p>
+            <p className="flex items-center gap-1.5 text-xs text-slate-500"><Icon name="history" size={14} /> {t("Your recent scans and searches, kept only on this phone.")}</p>
             {history === null && <p className="text-sm text-slate-600">{t("Loading...")}</p>}
             {history?.length === 0 && (
-              <div className="flex flex-col items-center gap-2 rounded-2xl border border-slate-200 bg-white p-6 text-center">
+              <div className="flex flex-col items-center gap-2 rounded-[22px] border-2 border-dashed border-teal-200 p-6 text-center">
                 <Icon name="history" size={32} className="text-slate-400" />
                 {historyOn ? (
                   <>
-                    <p className="font-semibold">{t("No scans yet")}</p>
-                    <p className="text-sm text-slate-600">{t("Every prescription you scan will appear here.")}</p>
+                    <p className="font-semibold">{t("Nothing here yet")}</p>
+                    <p className="text-sm text-slate-600">{t("Every prescription you scan and every medicine you search will appear here.")}</p>
                   </>
                 ) : (
                   <>
@@ -221,13 +242,15 @@ export default function SavedPage() {
                 )}
               </div>
             )}
-            {history?.map((h) => (
+            {history?.map((h, i) => (
               <ListItem
                 key={h.id}
+                index={i}
                 title={`${date(h.created_at)}, ${time(h.created_at)}`}
                 medicinesText={h.title}
+                kind={h.kind ?? "scan"}
                 saving={h.total_saving}
-                note={refillNote(h.medicines, h.created_at, t)}
+                note={h.kind === "search" ? null : refillNote(h.medicines, h.created_at, t)}
                 onOpen={() => setOpenHistory(h)}
               />
             ))}
@@ -238,12 +261,12 @@ export default function SavedPage() {
         )}
 
         {tab === "account" && !loading && !user && (
-          <div className="flex flex-col items-center gap-3 rounded-2xl border border-slate-200 bg-white p-6 text-center">
+          <div className="flex flex-col items-center gap-3 rounded-[22px] border-2 border-dashed border-teal-200 p-6 text-center">
             <Icon name="saved" size={32} className="text-teal-700" />
             <p className="font-semibold">{t("Log in to see your saved prescriptions")}</p>
             <p className="text-sm text-slate-600">{t("Your saved prescriptions stay with your account, on any phone.")}</p>
             <Link href={`/login?next=${encodeURIComponent("/saved?tab=account")}`}
-              className="flex min-h-12 w-full items-center justify-center rounded-xl bg-teal-700 font-semibold text-white">
+              className="flex min-h-12 w-full items-center justify-center rounded-full bg-teal-700 font-bold text-white">
               {t("Log in")}
             </Link>
             <Link href={`/login?next=${encodeURIComponent("/saved?tab=account")}&mode=signup`} className="min-h-11 py-2 text-sm font-semibold text-teal-700">
@@ -255,11 +278,11 @@ export default function SavedPage() {
 
         {tab === "account" && user && (
           <>
-            {notice && <p role="status" className="rounded-lg bg-teal-50 p-3 text-sm text-teal-900">{notice}</p>}
-            {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+            {notice && <p role="status" className="rounded-2xl bg-teal-50 p-3.5 text-sm text-teal-900">{notice}</p>}
+            {error && <p role="alert" className="rounded-2xl bg-red-50 p-3.5 text-sm text-red-800">{error}</p>}
             {items === null && !error && <p className="text-sm text-slate-600">{t("Loading...")}</p>}
             {items?.length === 0 && (
-              <div className="flex flex-col items-center gap-2 rounded-2xl border border-slate-200 bg-white p-6 text-center">
+              <div className="flex flex-col items-center gap-2 rounded-[22px] border-2 border-dashed border-teal-200 p-6 text-center">
                 <Icon name="saved" size={32} className="text-slate-400" />
                 <p className="font-semibold">{t("No saved prescriptions yet")}</p>
                 <p className="text-sm text-slate-600">{t("After a scan, tap Save on the results page.")}</p>
@@ -268,6 +291,7 @@ export default function SavedPage() {
             {items?.map((p, i) => (
               <Fragment key={p.id}>
                 <ListItem
+                  index={i}
                   title={p.label || date(p.created_at)}
                   subtitle={p.label ? date(p.created_at) : undefined}
                   medicinesText={p.title}
@@ -278,7 +302,7 @@ export default function SavedPage() {
                 {i === 0 && items.length > 1 && <AdSlot compact text="Small banner for a health partner" />}
               </Fragment>
             ))}
-            <div className="mt-2 flex items-center justify-between gap-2 border-t border-slate-200 pt-3 text-sm">
+            <div className="mt-2 flex items-center justify-between gap-2 border-t border-teal-100 pt-3 text-sm">
               <span className="truncate text-slate-600">{user.email}</span>
               <button type="button" onClick={() => supabase.auth.signOut()}
                 className="min-h-11 shrink-0 px-2 font-semibold text-red-700">

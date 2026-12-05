@@ -14,7 +14,7 @@ export default function PrescriptionViewer({ imageUrl, medicines }: { imageUrl: 
         <img src={imageUrl} alt={t("Your prescription")} className="max-h-[60dvh] w-full object-contain" />
       </a>
       <p className="text-xs text-slate-600">{t("Tap the photo to open it full size and zoom.")}</p>
-      <ol className="rounded-2xl border border-slate-200 bg-white px-3.5">
+      <ol className="rounded-[22px] border border-teal-100 bg-teal-50/60 px-3.5">
         {medicines.map((m, i) => (
           <li key={i} className="flex items-center gap-2.5 border-b border-slate-100 py-2.5 text-sm last:border-0">
             <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${dot[m.status]}`}>

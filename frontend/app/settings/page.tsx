@@ -10,10 +10,10 @@ import { supabase, useUser } from "@/lib/supabase";
 import { useOfflinePack } from "@/lib/useOfflinePack";
 import { useOnline } from "@/lib/useOnline";
 
-const card = "flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4";
-const heading = "flex items-center gap-2 text-base font-semibold";
-const primaryBtn = "flex min-h-11 items-center justify-center rounded-xl bg-teal-700 px-4 text-sm font-semibold text-white disabled:bg-slate-300";
-const outlineBtn = "flex min-h-11 items-center justify-center rounded-xl border-2 border-slate-300 px-4 text-sm font-semibold text-slate-700";
+const card = "rise flex flex-col gap-3 rounded-[22px] border border-teal-100 bg-teal-50/60 p-4";
+const heading = "flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-600";
+const primaryBtn = "flex min-h-11 items-center justify-center rounded-full bg-teal-700 px-4 text-sm font-bold text-white disabled:bg-slate-300";
+const outlineBtn = "flex min-h-11 items-center justify-center rounded-full border border-slate-300 bg-white px-4 text-sm font-bold text-slate-700";
 
 function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
@@ -51,7 +51,7 @@ export default function SettingsPage() {
   }
 
   async function clearAll() {
-    if (!confirm(t("Delete all scan history on this phone? This cannot be undone."))) return;
+    if (!confirm(t("Delete all history on this phone? This cannot be undone."))) return;
     await clearHistory();
     setHistoryCount(0);
   }
@@ -68,8 +68,18 @@ export default function SettingsPage() {
 
   return (
     <Page>
-      <Header title={t("Settings")} backHref="/" />
-      <section className="flex flex-1 flex-col gap-3 p-5">
+      <Header title={t("Settings")} backHref="/">
+        <div className="flex items-center gap-3">
+          <span className="pop flex h-13 w-13 shrink-0 items-center justify-center rounded-full bg-teal-300 text-xl font-extrabold text-teal-900">
+            {user ? (user.email || "?").charAt(0).toUpperCase() : <Icon name="user" size={24} />}
+          </span>
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate text-base font-extrabold">{user ? user.email : t("Not logged in")}</span>
+            <span className="text-xs text-teal-100">{user ? t("Logged in") : t("Log in to keep saved prescriptions on any phone.")}</span>
+          </span>
+        </div>
+      </Header>
+      <section className="flex flex-1 flex-col gap-3 px-5 pb-5 pt-1">
         {/* Account */}
         <div className={card}>
           <h2 className={heading}>
@@ -101,7 +111,7 @@ export default function SettingsPage() {
           <h2 className={heading}>
             <Icon name="globe" size={20} className="text-teal-700" /> {t("Language")}
           </h2>
-          <div className="flex gap-1 rounded-xl bg-slate-200 p-1" role="radiogroup" aria-label={t("Language")}>
+          <div className="flex gap-1 rounded-full border border-teal-100 bg-white p-1" role="radiogroup" aria-label={t("Language")}>
             {langs.map((l) => (
               <button
                 key={l.code}
@@ -110,8 +120,8 @@ export default function SettingsPage() {
                 aria-checked={lang === l.code}
                 lang={l.code}
                 onClick={() => setLang(l.code)}
-                className={`min-h-11 flex-1 rounded-lg text-sm font-semibold ${
-                  lang === l.code ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"
+                className={`min-h-10 flex-1 rounded-full text-sm font-bold transition-colors ${
+                  lang === l.code ? "bg-teal-700 text-white shadow-sm" : "text-teal-700"
                 }`}
               >
                 {l.label}
@@ -130,7 +140,7 @@ export default function SettingsPage() {
             {t("Search medicine prices without internet. Uses about 1.2 MB on this phone. Scanning still needs internet.")}
           </p>
           {pack.state === "ready" && pack.meta && (
-            <p className="rounded-lg bg-teal-50 p-2.5 text-sm text-teal-900">
+            <p className="rounded-2xl bg-teal-100 p-2.5 text-sm font-medium text-teal-950">
               {t("Saved on this phone: {count} medicines, prices from {date}.", {
                 count: pack.meta.count.toLocaleString("en-US"),
                 date: date(pack.meta.dataset_date),
@@ -139,7 +149,7 @@ export default function SettingsPage() {
           )}
           {pack.update && <p className="text-sm font-medium text-amber-900">{t("A newer list is available.")}</p>}
           {pack.error && (
-            <p role="alert" className="rounded-lg bg-red-50 p-2.5 text-sm text-red-800">
+            <p role="alert" className="rounded-2xl bg-red-50 p-2.5 text-sm text-red-800">
               {t("Could not save the list.")} {pack.error}
             </p>
           )}
@@ -174,15 +184,15 @@ export default function SettingsPage() {
           <h2 className={heading}>
             <Icon name="history" size={20} className="text-teal-700" /> {t("Scan history")}
           </h2>
-          <Switch on={historyOn} onChange={toggleHistory} label={t("Keep my scans on this phone")} />
+          <Switch on={historyOn} onChange={toggleHistory} label={t("Keep my scans and searches on this phone")} />
           <p className="text-xs text-slate-500">
-            {t("Your last {max} scans are kept only on this phone, not on our server. Anyone who uses this phone can see them.", {
+            {t("Your last {max} scans and searches are kept only on this phone, not on our server. Anyone who uses this phone can see them.", {
               max: HISTORY_MAX,
             })}
           </p>
           <div className="flex items-center justify-between gap-2">
             <span className="text-sm text-slate-700">
-              {historyCount === null ? "" : t(historyCount === 1 ? "{n} scan saved" : "{n} scans saved", { n: historyCount })}
+              {historyCount === null ? "" : t(historyCount === 1 ? "{n} item saved" : "{n} items saved", { n: historyCount })}
             </span>
             <button type="button" onClick={clearAll} disabled={!historyCount}
               className={`${outlineBtn} border-red-700 text-red-700 disabled:border-slate-200 disabled:text-slate-400`}>
@@ -192,7 +202,7 @@ export default function SettingsPage() {
         </div>
 
         {/* About */}
-        <Link href="/about" className="flex min-h-14 items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 text-base font-semibold">
+        <Link href="/about" className="rise flex min-h-14 items-center gap-3 rounded-[22px] bg-amber-100 px-4 text-base font-bold text-amber-950">
           <Icon name="info" size={20} className="text-teal-700" />
           <span className="flex-1">{t("About this app")}</span>
           <Icon name="chev" className="text-slate-400" />

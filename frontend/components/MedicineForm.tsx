@@ -94,7 +94,7 @@ export default function MedicineForm({
           </>
         ) : (
           med && (
-            <div className="flex items-center gap-2 rounded-xl border-2 border-teal-700 bg-white p-3">
+            <div className="flex items-center gap-2 rounded-[20px] border-2 border-teal-600 bg-teal-50 p-3">
               <span className="flex flex-1 flex-col">
                 <span className="font-semibold">
                   {med.matched_brand || med.brand_name} {med.strength}
@@ -114,16 +114,16 @@ export default function MedicineForm({
         <legend className="mb-1.5 text-sm font-semibold text-slate-700">{t("Dose (how many each time)")}</legend>
         <div className="flex gap-2">
           {TIMES.map((time, i) => (
-            <div key={time} className="flex min-w-0 flex-1 flex-col items-center gap-1 rounded-xl border border-slate-200 bg-white px-1 py-2">
+            <div key={time} className="flex min-w-0 flex-1 flex-col items-center gap-1 rounded-[20px] border border-teal-100 bg-teal-50/60 px-1 py-2.5">
               <span className="text-xs font-medium text-slate-600">{t(time)}</span>
               <span className="text-2xl font-bold leading-none" aria-live="polite">{dose[i]}</span>
               <div className="mt-1 flex items-center gap-1.5">
                 <button type="button" aria-label={t("Less in the {time}", { time: t(time).toLowerCase() })} onClick={() => setCount(i, -1)}
-                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300">
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-teal-200 bg-white text-teal-700">
                   <Icon name="minus" size={16} />
                 </button>
                 <button type="button" aria-label={t("More in the {time}", { time: t(time).toLowerCase() })} onClick={() => setCount(i, 1)}
-                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300">
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-teal-200 bg-white text-teal-700">
                   <Icon name="plus" size={16} />
                 </button>
               </div>
@@ -136,11 +136,11 @@ export default function MedicineForm({
       {/* Meal */}
       <fieldset className="flex flex-col gap-1.5">
         <legend className="mb-1.5 text-sm font-semibold text-slate-700">{t("When to take")}</legend>
-        <div className="flex gap-1 rounded-xl bg-slate-200 p-1">
+        <div className="flex gap-1 rounded-full border border-teal-100 bg-teal-50 p-1">
           {MEALS.map((m) => (
             <button key={m.value} type="button" aria-pressed={meal === m.value} onClick={() => setMeal(m.value)}
-              className={`min-h-10 flex-1 rounded-lg text-sm font-semibold ${
-                meal === m.value ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"}`}>
+              className={`min-h-10 flex-1 rounded-full text-sm font-bold transition-colors ${
+                meal === m.value ? "bg-teal-700 text-white shadow-sm" : "text-teal-700"}`}>
               {t(m.label)}
             </button>
           ))}
@@ -154,12 +154,12 @@ export default function MedicineForm({
           <label className="sr-only" htmlFor="duration-amount">{t("Number")}</label>
           <input id="duration-amount" inputMode="numeric" value={unit === "ongoing" ? "" : amount}
             disabled={unit === "ongoing"} onChange={(e) => setAmount(e.target.value.replace(/\D/g, "").slice(0, 3))}
-            placeholder="0" className="w-16 shrink-0 rounded-lg border border-slate-300 bg-white px-3 text-base font-semibold disabled:bg-slate-100" />
-          <div className="flex min-w-0 flex-1 gap-1 rounded-xl bg-slate-200 p-1">
+            placeholder="0" className="w-16 shrink-0 rounded-2xl border border-teal-100 bg-teal-50/50 px-3.5 text-base font-semibold disabled:bg-slate-100" />
+          <div className="flex min-w-0 flex-1 gap-1 rounded-full border border-teal-100 bg-teal-50 p-1">
             {UNITS.map((u) => (
               <button key={u.value} type="button" aria-pressed={unit === u.value} onClick={() => setUnit(u.value)}
-                className={`min-h-10 min-w-0 flex-1 rounded-lg px-0.5 text-xs font-semibold ${
-                  unit === u.value ? "bg-white text-slate-900 shadow-sm" : "text-slate-600"}`}>
+                className={`min-h-10 min-w-0 flex-1 rounded-full px-0.5 text-xs font-bold transition-colors ${
+                  unit === u.value ? "bg-teal-700 text-white shadow-sm" : "text-teal-700"}`}>
                 {t(u.label)}
               </button>
             ))}
@@ -168,9 +168,9 @@ export default function MedicineForm({
       </fieldset>
 
       {/* Stays at the bottom of the screen while the form scrolls */}
-      <div className="safe-bottom-lg sticky bottom-0 z-10 -mx-5 -mb-5 border-t border-slate-200 bg-slate-50/95 px-5 pt-3 backdrop-blur">
+      <div className="safe-bottom-lg sticky bottom-0 z-10 -mx-5 -mb-5 border-t border-teal-100 bg-white/95 px-5 pt-3 backdrop-blur">
         <button type="button" disabled={!med} onClick={save}
-          className="min-h-12 w-full rounded-xl bg-teal-700 font-semibold text-white disabled:cursor-not-allowed disabled:bg-slate-300">
+          className="min-h-13 w-full rounded-full bg-teal-700 text-base font-bold text-white shadow-lg shadow-teal-700/20 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none">
           {initial ? t("Save changes") : t("Add medicine")}
         </button>
       </div>

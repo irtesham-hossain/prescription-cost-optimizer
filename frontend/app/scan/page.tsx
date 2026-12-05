@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Header, Page } from "@/components/ui";
+import { BottomNav, Header, Page } from "@/components/ui";
 import ScanStart from "@/components/ScanStart";
 import Scanning from "@/components/Scanning";
 import ConfirmScreen from "@/components/ConfirmScreen";
@@ -124,11 +124,19 @@ export default function ScanPage() {
   }
 
   const canGoBack = step !== "scanning" && step !== "loading";
+  // Steps 1-3 shown as a bar under the title; the bottom bar shows except while a step has its own button bar
+  const stepNo = step === "start" || step === "scanning" ? 1 : step === "results" ? 3 : 2;
+  const showNav = step === "start" || step === "scanning" || step === "loading" || step === "results";
 
   return (
     <Page>
-      <Header title={t(TITLES[step])} onBack={canGoBack ? back : undefined} />
-      <section className="flex-1 p-5">
+      <Header title={t(TITLES[step])} onBack={canGoBack ? back : undefined}
+        right={<span className="shrink-0 text-xs font-bold text-teal-100">{t("Step {n} of 3", { n: stepNo })}</span>}>
+        <span className="block h-1.5 overflow-hidden rounded-full bg-white/20" aria-hidden="true">
+          <span key={stepNo} className="grow-x block h-full rounded-full bg-teal-300" style={{ width: `${(stepNo / 3) * 100}%` }} />
+        </span>
+      </Header>
+      <section className="flex-1 px-5 pb-5 pt-1">
         {step === "start" && <ScanStart onPhoto={handlePhoto} error={error} />}
         {step === "scanning" && <Scanning imageUrl={imageUrl} />}
         {step === "confirm" && (
@@ -153,8 +161,8 @@ export default function ScanPage() {
         {step === "view" && imageUrl && <PrescriptionViewer imageUrl={imageUrl} medicines={medicines} />}
         {step === "loading" && (
           <div className="flex flex-col items-center gap-4 py-20 text-slate-600">
-            <div className="h-10 w-10 animate-spin rounded-full border-4 border-teal-100 border-t-teal-700" />
-            <p>{t("Comparing brands...")}</p>
+            <div className="h-11 w-11 animate-spin rounded-full border-4 border-teal-100 border-t-teal-700" />
+            <p className="font-semibold">{t("Comparing brands...")}</p>
           </div>
         )}
         {step === "results" && results && (
@@ -172,6 +180,7 @@ export default function ScanPage() {
           />
         )}
       </section>
+      {showNav && <BottomNav />}
     </Page>
   );
 }
